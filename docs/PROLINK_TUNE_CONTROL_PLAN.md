@@ -1,6 +1,6 @@
 # ProLink – Native Tune Real-Time Control
 
-Revision 0.2 · Review R01–R05 eingearbeitet · 28.12.2026
+Revision 0.3 · Review R01–R05 erhalten · kostenoptimierte Codex-Modellzuordnung · 28.12.2026
 Arkelvo/Superrack-Router-Module · Branch `prolink-tune-development` · Ausgangsstand `6f23984901fafdd0f95c14e1476f198e833b0870`
 
 Verbindlicher Tune-Plan ergänzend zu [ProLink](prolink-plan.md). Der historische Transportplan bleibt erhalten. Der Planreview ist abgeschlossen. Kein technischer Nachweis ergibt sich allein aus der Planfreigabe. Einstieg T00. Vor produktiver Implementierung ist die Architekturentscheidung in T06 durch Jan erforderlich.
@@ -34,6 +34,53 @@ Ein Companion-Tastendruck soll z. B. Rack 12, Insert 3, Tune RT auf F♯ Natural
 Diese Tabelle, Checkliste und Journal im selben Dokument fortschreiben. Status offen / aktiv / blockiert / erledigt. Pro Schritt Datum, geprüften Commit, Belege mit Pfad und Version, Tests und Resultate, offene Punkte und nächste Aufgabe festhalten. Keine fehlenden Messungen als bestanden markieren. Bei Blockade unabhängige Aufgaben weiterführen. Keine parallele Roadmap.
 
 TDD für Codeänderungen: reproduzierbar roter Test, minimale Änderung, grün, Refactoring, Regression und unabhängiges Review. Orchestrator koordiniert getrennte Forschungs-, Protokoll-, Implementierungs-, Test- und Review-Aufgaben per Subagenten. Keine überlappenden Schreibbereiche. CI bündeln, vorhandene Abhängigkeiten bevorzugen. Keine Änderungen an Fremdrepos. Keine erfundenen Nachrichten oder unbestätigten Adressen senden. Offene Entscheidungen gesammelt vorlegen.
+
+## Verbindliche Codex-Modellzuordnung (kostenoptimiert)
+
+Ziel ist der geringste voraussichtliche Gesamtaufwand bei unveränderten technischen Qualitäts- und Evidenzanforderungen. Standard ist Luna. Sol ist die gezielte Eskalation für überdurchschnittlich komplexe Teilaufgaben. Astra bleibt anspruchsvollen unabhängigen Reviews oder begründeter sehr hoher Komplexität vorbehalten. Keine pauschale Zuweisung eines teureren Modells für ein gesamtes Arbeitspaket.
+
+Vor Sessionstart die tatsächlich auswählbaren Modelle und Reasoning-Stufen des lokalen Codex-Clients prüfen. Bevorzugte konkrete Modellkennungen (sofern dort verfügbar): `gpt-6-luna`, `gpt-6.2-sol`, `gpt-6.3-astra`. Bei abweichenden Modellnamen oder veränderter Verfügbarkeit die günstigste geeignete Variante der jeweiligen Familie wählen und dokumentieren. Keine festen Preise annehmen. Andere verfügbare Luna-Varianten dürfen gewählt werden, wenn sie für die Aufgabe geeignet und nachweislich günstiger sind. Modellwahl bzw. tatsächliche Zuweisung muss vom ausführenden Client unterstützt werden; die Plandatei erzwingt sie technisch nicht.
+
+| Kürzel | Modell | Reasoning | Verwendung |
+|---|---|---|---|
+| L-L | Luna (bevorzugt gpt-6-luna) | low | Inventar, Dateisuche, Evidenzextraktion, einfache Tests, Dokumentation, Git |
+| L-M | Luna | medium | Quellcodeanalyse in abgegrenzten Bereichen, TDD, normale Implementierung, Diagnose, Testauswertung und Routine-Review |
+| S-M | Sol (bevorzugt gpt-6.2-sol) | medium | Gezielte Eskalation bei komplexen Protokoll-, Zustands-, Nebenläufigkeits- oder Architekturfragen |
+| S-H | Sol | high | Nur wenn medium an einer nachweislich komplexen Teilfrage nicht ausreicht |
+| A-M | Astra (bevorzugt gpt-6.3-astra) | medium | Anspruchsvoller unabhängiger Review an kritischen Gates, insbesondere R01/R02; außergewöhnlich komplexe, eng abgegrenzte Analyse nur bei begründetem Bedarf |
+| A-H | Astra | high | Ausnahme bei sehr hoher Komplexität oder einem kritischen Review, für das Astra medium nachweislich nicht genügt |
+
+Keine routinemäßige Verwendung von xhigh, max, ultra oder persistent. Orchestrator mit Luna medium starten und nur den konkreten anspruchsvollen Entscheidungsschritt eskalieren. Nach Eskalation verbleibende Routinearbeiten wieder Luna zuweisen. Ein fehlender Hardwarezugang, fehlende Artefakte oder fehlende Nutzerentscheidung ist kein Grund für ein stärkeres Modell.
+
+### Modellmatrix pro Phase und Rolle
+
+Die Standardzuordnung gilt für den ausführenden Agenten. Die Eskalationsspalte ist eine begrenzte Option bei konkretem Bedarf, keine automatische Modellwechselanweisung. Reviews bleiben unabhängig; ein stärkeres Reviewmodell ersetzt keinen Testnachweis.
+
+| Phase | Standard-Ausführung | Eskalation bei Bedarf | Unabhängiger Review |
+|---|---|---|---|
+| T00 | L-L | L-M bei komplizierten Branchdifferenzen | L-M |
+| T01 | L-M, Extraktion L-L | S-M bei widersprüchlichen ID-/Versionsmodellen | L-M; S-M bei ungelösten Widersprüchen |
+| T02 | L-M, Inventar L-L | S-M/S-H für schwer nachvollziehbare Protokollpfade; A-M nur bei sehr hoher Komplexität nach begründeter Eskalation | L-M; S-M bei komplexer Evidenz |
+| T03 | L-M, Messdatenerfassung L-L | S-M bei mehrdeutiger Fokus-/Instanzkorrelation | L-M; S-M bei widersprüchlichen Messungen |
+| T04 | L-M für Evidenz und Tests | S-M/S-H für direkte Adressierung; A-M nur bei sehr hoher Komplexität | A-M für kritischen G04-Nachweis (R01/R02) |
+| T05 | L-M für Evidenz und Tests | S-M/S-H für Fokus-/Ownership-Konflikte; A-M nur bei sehr hoher Komplexität | A-M für kritischen G05-Nachweis (R01/R02), sofern B untersucht wird |
+| T06 | L-M für Zusammenfassung | S-M für technische Alternativenbewertung | A-M für Architekturentscheidung, sofern nicht bereits durch G04/G05 ausreichend abgedeckt; Jan entscheidet |
+| T07 | L-M für TDD und abgegrenzte Implementierung | S-M/S-H für komplexe Zustands- und Nebenläufigkeitslogik | L-M für Routine; A-M für kritische Zielbindung/Readback, falls neu oder wesentlich geändert |
+| T08 | L-M | S-M bei komplexer Parametermodellierung | L-M; S-M bei komplexen Zustandsübergängen |
+| T09 | L-M | S-M/S-H bei Teilzuständen oder komplexer Koordination | L-M; A-M nur bei neuem kritischem R01/R02-Risiko |
+| T10 | L-M | S-M bei Gruppenkoordination und Lock-Semantik | L-M; S-M bei komplexen Mehrinstanzfällen |
+| T11 | L-M, Dokumentation L-L | S-M nur bei komplexer Migration | L-M |
+| T12 | L-L für reproduzierbare Testläufe, L-M für Auswertung | S-M bei schwieriger Fehler-/Audioanalyse | A-M für abschließenden sicherheitskritischen Qualifikationsreview |
+| T13 | L-M, Git/Paket/Dokumentation L-L | S-M für komplexe Integration | L-M für Routine; A-M nur für substanzielle kritische Änderungen seit T12 |
+
+### Zuweisung und Eskalation
+
+- Aufgaben in zusammenhängende, überprüfbare Pakete bündeln. Pro Paket explizit Modellkennung und Reasoning-Stufe für jeden Subagenten setzen, soweit der Client dies erlaubt. Kontext mit relevanten Dateien, Evidenzen, Testbefehlen und Akzeptanzkriterien begrenzen; unnötige Vollanalyse und wiederholte Reviews vermeiden.
+- Erst vorhandene Quellen, Tests und Diagnosemöglichkeiten nutzen. Wenn eine abgegrenzte Frage wegen technischer Komplexität nicht zuverlässig beantwortet wird, gezielt von L-L zu L-M bzw. L-M zu S-M eskalieren. Eine klar erkennbar komplexe Aufgabe darf direkt an Sol gehen, wenn eine Luna-Vorstufe nur redundante Arbeit erzeugen würde.
+- Astra nicht für Standardimplementierung, Datensammlung, Routine-Tests, Dokumentation oder Git-Operationen einsetzen. Bei nicht als kritischer Review ausgewiesenen Aufgaben nur nach konkreter Begründung sehr hoher Komplexität eskalieren. A-H ausschließlich begründete Ausnahme. Unabhängige Routine-Reviews mit Luna, bei Bedarf Sol. Kritische Reviews nach Tabelle bündeln und vorhandene gültige Review-Evidenz wiederverwenden, solange der geprüfte Gegenstand unverändert ist.
+- Bei jeder Eskalation im Fortschrittsjournal dokumentieren: Aufgaben-ID, ursprüngliches Modell/Reasoning, konkrete Schwierigkeit, neue Zuweisung und erwarteter Nutzen. Tatsächlich genutzte Modelle, relevante Wiederholungen und Ergebnis erfassen. Nach Abschluss wieder auf den günstigeren Standard zurückgehen.
+- Unterstützt der Client keine per-Agenten-Modellzuweisung, tatsächliche Einschränkung offenlegen und die Aufgabe mit dem günstigsten geeigneten verfügbaren Modell ausführen. Für notwendige stärkere Reviews ggf. separate Session nutzen. Keine Modellzuweisung oder unabhängige Prüfung behaupten, die nicht tatsächlich erfolgte.
+- TDD, Evidenzklassen, Negativtests, R01–R05 und Quality Gates bleiben unverändert. Modelleinsparung darf keine Abnahmeprüfung entfallen lassen.
 
 ## T00–T03 · Grundlage
 
@@ -91,3 +138,4 @@ Vor aktiven Tests nur einen belegten Zugriffsweg in einer isolierten Testsession
 | Datum | Bezug | Ergebnis | Nächster Schritt |
 |---|---|---|---|
 | 28.12.2026 | 6f239849 | Planreview R01–R05 eingearbeitet. Keine neuen Live- oder Testnachweise. | T00 Baseline |
+| 28.12.2026 | c0bf382 | Revision 0.3: verbindliche Luna-Standardzuweisung, Sol-Eskalation und begrenzte Astra-Ausnahmen inklusive Modellmatrix T00–T13. Keine Änderung des Forschungs- oder Implementierungsstands. | T00 Baseline |
